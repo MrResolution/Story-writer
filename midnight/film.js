@@ -5,7 +5,7 @@ import * as N from './real.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const { ss, fbm } = N, v3 = (x, y, z) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t;
 const eio = t => t * t * (3 - 2 * t), eo = t => 1 - Math.pow(1 - t, 3), ei = t => t * t * t, lin = t => t;
-export const W = 1080, H = 1920, DUR = 45;
+export const W = 1080, H = 1920, DUR = 47.5;
 await document.fonts.load('900 40px Montserrat');
 
 // ============ renderer + film post ============
@@ -166,6 +166,9 @@ function gramps(s, t, e, close) { const g = s.gp; J(g, { armR: [-.3, 0, .08], ar
 // ============ captions: only the three lines that matter ============
 const CAP = [[1.2, 4.15, 'the last thing you say\nbefore midnight comes true'], [16.74, 17.85, 'leave me alone!'], [40.25, 42.2, 'everyone.']];
 const out = document.createElement('canvas'); out.width = W; out.height = H; const g2 = out.getContext('2d');
-export function frame(t) { const sh = SHOTS.find(q => t < q[1]) || SHOTS.at(-1), s = S[sh[2]](), u = Math.min(1, Math.max(0, (t - sh[0]) / (sh[1] - sh[0]))); if (s.tick && !['fog', 'school', 'empty'].includes(sh[2])) s.tick(t); const o = sh[3](t, u, s); develop(s, cam, { ...o, t }); g2.drawImage(cv, 0, 0);
+function endCard(t) { g2.globalAlpha = 1; g2.shadowBlur = 0; g2.fillStyle = '#000'; g2.fillRect(0, 0, W, H); const o = ss(44.5, 44.75, t) * (1 - ss(46.1, 46.17, t) * ss(46.32, 46.22, t)) * ss(47.45, 47.2, t);
+  if (o > .01) for (const q of [-1, 1]) { const x = W / 2 + q * 92, y = 800; g2.save(); g2.translate(x, y); g2.scale(1, Math.max(.04, o)); let r = g2.createRadialGradient(0, 0, 0, 0, 0, 150); r.addColorStop(0, 'rgba(150,195,255,.55)'); r.addColorStop(.35, 'rgba(90,140,230,.16)'); r.addColorStop(1, 'rgba(60,100,200,0)'); g2.fillStyle = r; g2.fillRect(-150, -150, 300, 300); g2.fillStyle = '#eef6ff'; g2.beginPath(); g2.arc(0, 0, 27, 0, 7); g2.fill(); g2.restore(); }
+  const k = ss(44.95, 45.4, t) * ss(47.48, 47.2, t); g2.globalAlpha = k; g2.fillStyle = '#fff'; g2.textAlign = 'center'; g2.font = '900 84px Montserrat'; g2.fillText('Follow', W / 2, 1040); g2.font = '900 52px Montserrat'; g2.fillText('for the next episode', W / 2, 1118); g2.globalAlpha = 1; return out; }
+export function frame(t) { if (t >= 43.9) return endCard(t); const sh = SHOTS.find(q => t < q[1]) || SHOTS.at(-1), s = S[sh[2]](), u = Math.min(1, Math.max(0, (t - sh[0]) / (sh[1] - sh[0]))); if (s.tick && !['fog', 'school', 'empty'].includes(sh[2])) s.tick(t); const o = sh[3](t, u, s); develop(s, cam, { ...o, t }); g2.drawImage(cv, 0, 0);
   for (const [a, b, x] of CAP) if (t > a && t < b) { const k = ss(a, a + .25, t) * ss(b, b - .2, t); g2.globalAlpha = k; g2.fillStyle = '#fff'; g2.font = '900 54px Montserrat'; g2.textAlign = 'center'; g2.shadowColor = 'rgba(0,0,0,.75)'; g2.shadowBlur = 22; x.split('\n').forEach((l, i) => g2.fillText(l, W / 2, 1420 + i * 68)); g2.globalAlpha = 1; g2.shadowBlur = 0; } return out; }
 window.shoot1 = (t, q = .94) => frame(t).toDataURL('image/jpeg', q); window.ready = 1; window.SH = SHOTS.map(s => [s[0], s[1], s[2]]);

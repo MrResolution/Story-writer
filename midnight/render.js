@@ -7,5 +7,5 @@ const sv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0
  await p.goto(`http://127.0.0.1:${sv.address().port}/film.html`);await p.waitForFunction('window.ready',{timeout:120000}).catch(()=>{});if(bad){process.exit(1)}
  const save=async(t,f)=>{const a=Date.now();const d=await p.evaluate(t=>shoot1(t),t);fs.writeFileSync(f+'.tmp',Buffer.from(d.split(',')[1],'base64'));fs.renameSync(f+'.tmp',f);return Date.now()-a};
  if(what!='range'){for(const t of what.split(',')){console.log(t,await save(+t,`${out}/t${(+t).toFixed(2).padStart(5,'0')}.jpg`),'ms')}}
- else{const n=Math.round(45*fps),C=24;let k=0,s=Date.now();for(let i=0;i<n;i++){if(Math.floor(i/C)%NN!=I)continue;const f=`${out}/${String(i).padStart(5,'0')}.jpg`;if(fs.existsSync(f))continue;await save(i/fps,f);if(++k%50==0)console.log(I,i,((Date.now()-s)/k|0)+'ms/f')}}
+ else{const n=Math.round(47.5*fps),C=24;let k=0,s=Date.now();for(let i=0;i<n;i++){if(Math.floor(i/C)%NN!=I)continue;const f=`${out}/${String(i).padStart(5,'0')}.jpg`;if(fs.existsSync(f))continue;await save(i/fps,f);if(++k%50==0)console.log(I,i,((Date.now()-s)/k|0)+'ms/f')}}
  await b.close();sv.close()});

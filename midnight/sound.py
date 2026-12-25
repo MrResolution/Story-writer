@@ -1,6 +1,6 @@
 # Builds the soundtrack: narration + synthesized score and effects (no samples, no credits).
 import numpy as np, subprocess, sys, wave
-SR=48000; D=45.0; N=int(SR*D); rng=np.random.default_rng(4); L=np.zeros(N); Rr=np.zeros(N)
+SR=48000; D=47.5; N=int(SR*D); rng=np.random.default_rng(4); L=np.zeros(N); Rr=np.zeros(N)
 voice=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',sys.argv[1],'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float)
 def add(x,t,g=1,pan=0):
     i=int(t*SR); x=x[:max(0,N-i)]; L[i:i+len(x)]+=x*g*np.cos((pan+1)*np.pi/4)*1.414; Rr[i:i+len(x)]+=x*g*np.sin((pan+1)*np.pi/4)*1.414
@@ -62,7 +62,7 @@ for k,g in [(4.3,.12),(5.65,.2),(7.6,.15),(9.3,.15),(10.9,.2),(21.85,.16),(23.65
 def verb(x): n=int(2.2*SR); ir=rng.standard_normal(n)*np.exp(-np.arange(n)/SR*3.1); ir=filt(ir,150,5200); ir/=np.sqrt((ir**2).sum()); M=len(x)+n; return np.fft.irfft(np.fft.rfft(x,M)*np.fft.rfft(ir,M),M)[:len(x)]
 L=.68*(L+.32*verb(L)); Rr=.68*(Rr+.32*verb(Rr))
 v=np.zeros(N); v[:min(N,len(voice))]=voice[:N]; v/=np.abs(v).max(); e=np.convolve(np.abs(v),np.ones(4800)/4800,'same'); duck=1-.5*np.clip(e/.07,0,1)
-cut=np.ones(N); i=int(43.9*SR); cut[i:]=np.linspace(1,0,int(.05*SR)).tolist()+[0]*(N-i-int(.05*SR)); tk=np.zeros(N); q=tick(2100); tk[int(44.15*SR):int(44.15*SR)+len(q)]=q*.6
+cut=np.ones(N); i=int(43.9*SR); cut[i:]=np.linspace(1,0,int(.05*SR)).tolist()+[0]*(N-i-int(.05*SR)); tk=np.zeros(N); q=tick(2100); tk[int(44.15*SR):int(44.15*SR)+len(q)]=q*.6; eb=(bell(130.8,2.9)*.2+boom(42,2.9)*.3)*env(int(2.9*SR),.004,.9); tk[int(44.55*SR):int(44.55*SR)+len(eb)]+=eb
 wet=verb(v)*.05; out=np.stack([L*duck*cut+v*.92+wet+tk,Rr*duck*cut+v*.92+wet+tk],1); out=np.tanh(out*1.05)*.93
 with wave.open(sys.argv[2],'wb') as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(out,-1,1)*32767).astype('<i2').tobytes())
 print('voice/bed rms',round(float(np.sqrt((v**2).mean())),3),round(float(np.sqrt(((L*duck)**2).mean())),3))
