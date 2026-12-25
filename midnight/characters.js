@@ -18,6 +18,7 @@ function drawFace(g, e, f) {
   g.clearRect(0, 0, 512, 512); g.lineCap = g.lineJoin = 'round';
   const ink = '#1d1a22', brow = f.brow || '#2b1c14';
   const eye = (x, y, w, h) => {
+    if (f._b) { g.strokeStyle = ink; g.lineWidth = 13; g.beginPath(); g.moveTo(x - w * .8, y + 6); g.quadraticCurveTo(x, y + 26, x + w * .8, y + 6); g.stroke(); return; }
     g.fillStyle = ink; g.beginPath(); g.ellipse(x, y, w * .72, h * .92, 0, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - w * .2, y - h * .38, w * .24, h * .26, 0, 0, 7); g.fill();
   };
@@ -70,7 +71,7 @@ export function makeChar(d) {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const face = new THREE.Mesh(new THREE.CylinderGeometry(.343, .343, .6, 40, 1, true, -.95, 1.9), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: .5 })); face.position.set(0, .3, 0); head.add(face);
-  root.setFace = e => { drawFace(g, e, d.face || {}); tex.needsUpdate = true; }; root.setFace(d.expr || 'neutral');
+  let last; root.setFace = (e, bl = false) => { if (last === e + bl) return; last = e + bl; drawFace(g, e, { ...d.face, _b: bl }); tex.needsUpdate = true; }; root.setFace(d.expr || 'neutral');
   const hg = new THREE.Group(); hg.scale.set(.82, .76, .92); head.add(hg); d.hair?.(hg, mat(d.hairColor || '#333', { roughness: .7 }));
   d.extra?.(root, P);
   root.P = P; root.scale.setScalar(d.scale || 1); return root;
