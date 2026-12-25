@@ -29,29 +29,27 @@ def pad(notes,d,a=1.2,r=1.5,b=900,trem=0):
 def pluck(f,d=1.8): t=T(d); return (np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t)*np.exp(-t*3)+.15*np.sin(2*np.pi*f*5.4*t)*np.exp(-t*9))*np.exp(-t*2.6)*np.clip(t/.004,0,1)
 m=lambda n:440*2**((n-69)/12)
 
-w=filt(noise(16),200,800); add(w*(.5+.5*np.sin(2*np.pi*.21*T(16)))*env(len(w),.6,.6),0,.13); add(filt(noise(30),90,420)*env(30*SR,1,1),16,.07)
-add(pad([m(26),m(33),m(38),m(44)],10.2,.4,1,460,.8),0,.42); add(boom(38,2.4),.05,.6); add(boom(42,2),7.4,.45)
-for i in range(9): add(boom(46,.35),.8+i*1.0,.2); add(boom(42,.3),1.0+i*1.0,.13)
-add(pad([m(45),m(52),m(57),m(60)],6.4,.8,.8,700),9.8,.2)
-for t0,n in [(10.2,69),(11.1,72),(12,71),(12.9,64),(13.8,65),(14.8,60)]: add(pluck(m(n),2.6),t0,.11,-.1)
-for i in range(6): add(filt(noise(.2),200,1500)*np.exp(-T(.2)*32),10.2+i*.58,.3)
-add(pad([m(41),m(48),m(56),m(60)],5.4,.6,.6,850),15.9,.2)
-for t0,n in [(16.2,72),(17.2,68),(18.6,67),(19.6,65),(20.4,60)]: add(pluck(m(n),2.4),t0,.1,.1)
-for k in (21.3,21.55,21.8,22.6,22.85,23.1,23.8,24.4,24.65,25.4): add(knock(),k,.9,-.1)
-add(pad([m(26),m(32),m(39)],5.2,.3,.3,520,3),20.9,.36)
-for i in range(18): add(tick(2600 if i%2 else 2100),26+i*.3*(1-.006*i),.34,.15)
-for i in range(26): add(boom(52,.35),21+i*.55*(1-.008*i),.12+.012*i)
-W=np.zeros(int(5*SR)); 
-for i in range(60): n=noise(rng.uniform(.25,.6)); n=filt(n,rng.uniform(900,2200),rng.uniform(3000,6500))*np.hanning(len(n)); p=int(rng.uniform(0,1)**.6*4.3*SR); W[p:p+len(n)]+=n[:len(W)-p]
-add(W,26.2,.16)
-r=filt(noise(4.6),500,5200)*np.linspace(0,1,int(4.6*SR))**3; add(r,31.1,.26)
-ch=T(3.4); add(filt(sum(np.sin(2*np.pi*f*(1+.05*(ch/3.4)**2)*ch+i) for i,f in enumerate([m(62),m(63),m(68),m(69)])),300,2600)*(ch/3.4)**2*np.clip((3.4-ch)/.02,0,1),32.2,.06)
-add(bell(130.8,6),35.72,.42); add(boom(42,2.4),35.72,.7)
-add(pad([m(48),m(55),m(64),m(67)],4.4,1.4,.9,1300),37.4,.17)
-for t0,n in [(38.4,76),(39.4,79),(40.4,84),(41.1,83)]: add(pluck(m(n),2.2),t0,.1)
-add(pad([m(38),m(45),m(53),m(56)],4.5,.8,.1,520),41.6,.24)
-for t0,n in [(42.2,68),(43.1,65),(44.0,62),(44.9,56)]: add(pluck(m(n)*.997,3),t0,.12)
-for k,g in [(3.9,.15),(9.9,.25),(15.9,.2),(20.9,.22),(25.9,.2),(27.05,.18),(27.85,.18),(28.55,.18),(29.45,.2),(30.95,.25)]: add(whoosh(),k-.3,g,rng.uniform(-.4,.4))
+# --- same cues as episode 1, moved to episode 2's scenes ---
+add(filt(noise(20),90,420)*env(20*SR,1,1),0,.07); add(filt(noise(30),90,420)*env(30*SR,1,1),19,.07); w=filt(noise(10),250,800); add(w*(.5+.5*np.sin(2*np.pi*.23*T(10)))*env(len(w),.4,1),0,.09)
+def grandpa(t,d,beats): add(pad([m(26),m(33),m(39)],d,.6,.6,420,.9),t,.42); [ (add(boom(46,.35),t+.4+i*.6,.26),add(boom(42,.3),t+.58+i*.6,.17)) for i in range(beats) ]
+def theme(t): add(pad([m(38),m(45),m(53),m(57)],6.2,1.0,1.0,700),t,.2); [add(pluck(m(n)),t+.3+i*.62,.09,-.3+.08*i) for i,n in enumerate([74,77,81,77,76,72,69,72])]
+def lonely(t,d,notes,gap): add(pad([m(45),m(52),m(60)],d,.8,.8,800),t,.15); [add(pluck(m(n),2.6),t+.3+i*gap,.11,-.1) for i,n in enumerate(notes)]
+def fight(t,d): add(pad([m(38),m(44),m(50)],d,.4,.05,600,5),t,.24); [add(boom(55,.45),t+.1+i*.5*(1-.012*i),.1+.014*i) for i in range(int(d*2))]
+add(boom(38,2.4),.05,.5); grandpa(0,10,15); add(boom(42,2),7.4,.4)
+theme(10.0)
+for i in range(6): add(filt(noise(.2),200,1500)*np.exp(-T(.2)*32),10.2+i*.58,.28)
+lonely(16.3,5.0,[76,72,71,69,64,65],.75)
+for k in (21.3,21.55,21.8,22.6,22.85,23.1,23.8,24.4,24.65,25.4): add(knock(),k,.8,-.1)
+grandpa(20.9,5.3,8)
+k=26.0
+while k<31: add(tick(2600 if round(k*2)%2 else 2100),k,.4,.15); k+=.5
+fight(26,9.6)
+r=filt(noise(4.4),500,5200)*np.linspace(0,1,int(4.4*SR))**3; add(r,31.3,.24)
+add(bell(130.8,6),35.72,.36); add(boom(42,2.2),35.72,.6)
+add(pad([m(48),m(55),m(64),m(67),m(72)],4.4,.9,.6,1800),37.6,.2)
+for t0,n in [(38.4,72),(38.7,76),(39.45,79),(39.75,84),(40.5,88),(41.0,84)]: add(pluck(m(n),1.6),t0,.09,.05)
+lonely(41.7,4.4,[69,64,65,64,60],.85)
+for k,g in [(3.9,.15),(9.9,.22),(16.4,.18),(20.9,.2),(25.9,.18),(27.05,.16),(27.85,.16),(28.55,.16),(29.45,.18),(30.95,.22)]: add(whoosh(),k-.25,g,rng.uniform(-.4,.4))
 def verb(x): n=int(2.2*SR); ir=rng.standard_normal(n)*np.exp(-np.arange(n)/SR*3.1); ir=filt(ir,150,5200); ir/=np.sqrt((ir**2).sum()); M=len(x)+n; return np.fft.irfft(np.fft.rfft(x,M)*np.fft.rfft(ir,M),M)[:len(x)]
 L=.68*(L+.32*verb(L)); Rr=.68*(Rr+.32*verb(Rr))
 v=np.zeros(N); v[:min(N,len(voice))]=voice[:N]; pk=np.abs(v).max(); v=v/pk if pk else v; e=np.convolve(np.abs(v),np.ones(4800)/4800,'same'); duck=1-.5*np.clip(e/.07,0,1); 
