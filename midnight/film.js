@@ -186,4 +186,4 @@ window.dp = kind => { g2.globalAlpha = 1; g2.shadowBlur = 0; if (kind == 'dp_gra
   const m = char(s, 'Max', 'scared', [0, 0, 0], .06); J(m, { head: [-.02, .05, .05], armL: [0, 0, -.05], armR: [0, 0, .05] }); s.add(new THREE.HemisphereLight('#8fa4d8', '#2a2030', .4)); spot(s, '#ffd0a0', 34, [2.2, 3.6, 4], [0, 2, 0], .5); spot(s, '#6f9cff', 260, [-3.4, 3.6, -2.4], [0, 2, 0], .5); pt(s, '#ffb866', 12, [1.4, 3, -1.6], 6);
   const o = shoot({ p: [[.02, 2.02, 3.75]], l: [[0, 2.09, 0]], fov: 41, hand: 0 }, 0, 0); develop(s, cam, { ...o, focus: 3.5, ap: .45, ex: 1.02, bl: .2, vig: .5, t: 1 }); g2.drawImage(cv, 0, 0, W, H); return square(H / 2); };
 
-export { THREE, S, V, N, J, v3, ss, fbm, lerp, eio, eo, lin, shoot, char, walk, breathe, face, gramps, sit, cam, box, mat };
+export { develop, g2, out, cv, THREE, S, V, N, J, v3, ss, fbm, lerp, eio, eo, lin, shoot, char, walk, breathe, face, gramps, sit, cam, box, mat };
