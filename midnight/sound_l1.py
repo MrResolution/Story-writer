@@ -86,7 +86,16 @@ for k,g in [(4.0,.2),(8.9,.2),(15.0,.2),(25.4,.16),(43.7,.12),(46.2,.2)]: add(wh
 def verb(x): n=int(2.2*SR); ir=rng.standard_normal(n)*np.exp(-np.arange(n)/SR*3.1); ir=filt(ir,150,5200); ir/=np.sqrt((ir**2).sum()); M=len(x)+n; return np.fft.irfft(np.fft.rfft(x,M)*np.fft.rfft(ir,M),M)[:len(x)]
 L=.68*(L+.32*verb(L)); Rr=.68*(Rr+.32*verb(Rr))
 v=np.zeros(N); v[:min(N,len(voice))]=voice[:N]; pk=np.abs(v).max(); v=v/pk if pk else v; e=np.convolve(np.abs(v),np.ones(4800)/4800,'same'); duck=1-.5*np.clip(e/.07,0,1); 
-cut=np.ones(N); i=int(51.3*SR); k=int(.05*SR); cut[i:]=0; cut[i:i+k]=np.linspace(1,0,k); tk=np.zeros(N); q=tick(2100); tk[int(51.55*SR):int(51.55*SR)+len(q)]=q*.6; eb=(bell(130.8,2.9)*.2+boom(42,2.9)*.3)*env(int(2.9*SR),.004,.9); j=int(51.95*SR); tk[j:j+len(eb)]+=eb[:N-j]
+cut=np.ones(N); i=int(51.3*SR); k=int(.05*SR); cut[i:]=0; cut[i:i+k]=np.linspace(1,0,k); tk=np.zeros(N); q=tick(2100);  
+# quest screen: chime, bass hit, rising arpeggio, rain
+def put(x,t,g):
+    k=int(t*SR); x=x[:max(0,N-k)]; tk[k:k+len(x)]+=x*g
+rn=(filt(noise(3.5),900,7000)*.55+filt(noise(3.5),200,900)*.3)*env(int(3.5*SR),.25,.35); put(rn,51.4,.04)
+for i,n in enumerate([81,88,93,100]): put(zing(m(n),2.2),51.68+i*.07,.20)
+put(boom(42,2),51.68,.55); put(sum(saw(m(n),2.6,1500,.03,.9) for n in [50,57,62,66,69])/5,51.75,.42)
+for i,n in enumerate([74,78,81,86,90,93]): put(pluck(m(n),1.4),52.35+i*.16,.13)
+put(zing(m(98),1.6),53.4,.12)
+tk*=np.where(np.arange(N)/SR>54.6,np.clip((54.88-np.arange(N)/SR)/.28,0,1),1)
 wet=verb(v)*.05 if pk else 0; out=np.tanh(np.stack([L*duck*cut+v*.92+wet+tk,Rr*duck*cut+v*.92+wet+tk],1)*1.05)*.93
 with wave.open(sys.argv[2],'wb') as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(out,-1,1)*32767).astype('<i2').tobytes())
 print('ok',round(N/SR,2))
