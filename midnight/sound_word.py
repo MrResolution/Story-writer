@@ -68,9 +68,9 @@ for i in range(9): add(filt(noise(.12),70,420)*np.exp(-T(.12)*38),56.9+i*.52,.35
 def sob(t0,g,f0=330):
     for j,(o,d) in enumerate([(0,.34),(.42,.2),(.66,.2),(1.0,.5)]):
         t=T(d); f=f0*(1.12-.28*t/d)*(1+.02*np.sin(2*np.pi*6.5*t)); p=np.cumsum(f)/SR; x=sum(np.sin(2*np.pi*k*p)*a for k,a in [(1,1),(2,.55),(3,.3),(4,.12)]); add(filt(x*env(len(t),.05,d*.6)+.35*noise(d)[:len(t)]*env(len(t),.03,d*.7),160,g[1]),t0+o,g[0],.1)
-for a in (58.0,60.4,62.6): sob(a,(.05,620))
+for a in (58.0,60.4,62.6): sob(a,(.03,620))
 t=T(1.6); add(filt(np.sign(np.sin(2*np.pi*np.cumsum(62+34*np.sin(t*4)+16*rng.standard_normal(len(t)))/SR)),320,1700)*env(len(t),.15,.5),62.6,.04,-.2)
-for a in (64.9,67.1): sob(a,(.05,1500))
+for a in (64.9,67.1): sob(a,(.03,1500))
 add(pad([m(38),m(45),m(50)],5,.8,.8,520),64.4,.2)
 # the hand, then the truth
 add(pad([m(47),m(54),m(59),m(62)],5,1.2,.8,800),69.2,.2); magic(69.9,16,.09,1,.03); mb(78,70.2,.12); mb(81,71.3,.12); mb(86,72.4,.12)
