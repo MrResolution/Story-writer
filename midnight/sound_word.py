@@ -91,6 +91,9 @@ waves(111.6,5.9,.09); warm(111.7,[47,54,59,62],5.6,.2,1000); magic(111.8,16,.07,
 def verb(x): n=int(2.2*SR); ir=rng.standard_normal(n)*np.exp(-np.arange(n)/SR*3.1); ir=filt(ir,150,5200); ir/=np.sqrt((ir**2).sum()); M=len(x)+n; return np.fft.irfft(np.fft.rfft(x,M)*np.fft.rfft(ir,M),M)[:len(x)]
 L=.68*(L+.32*verb(L)); Rr=.68*(Rr+.32*verb(Rr))
 v=np.zeros(N); v[:min(N,len(voice))]=voice[:N]; v/=np.abs(v).max(); e=np.convolve(np.abs(v),np.ones(4800)/4800,'same'); duck=1-.45*np.clip(e/.07,0,1)
+import os
+if os.environ.get('BED'):
+    with wave.open(os.environ['BED'],'wb') as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(np.stack([L,Rr],1)*.7,-1,1)*32767).astype('<i2').tobytes())
 tt=np.arange(N)/SR; q=np.ones(N); q[(tt>51.25)&(tt<54.15)]=0; q=np.convolve(q,np.ones(480)/480,'same'); q*=np.clip((117.5-tt)/.5,0,1); wet=verb(v)*.05
 out=np.tanh(np.stack([L*duck+v*.92+wet,Rr*duck+v*.92+wet],1)*q[:,None]*1.05)*.93
 with wave.open(sys.argv[2],'wb') as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(out,-1,1)*32767).astype('<i2').tobytes())
