@@ -164,7 +164,7 @@ function family(s, t, inside) { for (const [k, x, z, ry] of [['dad', -2.45, -3, 
 function gramps(s, t, e, close) { const g = s.gp; J(g, { armR: [-.3, 0, .08], armL: [.03, 0, -.05], head: [.06, Math.sin(t * .7) * .03, e == 'creepy' ? .1 * ss(39.6, 41, t) : 0], legL: [0, 0, 0], legR: [0, 0, 0] }); breathe(g, t, .7); face(g, e, e == 'creepy' ? 1 : t); s.fillS.intensity = close ? 12 : 8; }
 
 // ============ captions: only the three lines that matter ============
-const CAP = [[1.2, 4.15, 'the last thing you say\nbefore midnight comes true'], [16.0, 17.85, 'leave me alone!'], [40.25, 42.2, 'everyone.']];
+const CAP = [[1.2, 4.15, 'the last thing you say\nbefore midnight comes true'], [16.74, 17.85, 'leave me alone!'], [40.25, 42.2, 'everyone.']];
 const out = document.createElement('canvas'); out.width = W; out.height = H; const g2 = out.getContext('2d');
 export function frame(t) { const sh = SHOTS.find(q => t < q[1]) || SHOTS.at(-1), s = S[sh[2]](), u = Math.min(1, Math.max(0, (t - sh[0]) / (sh[1] - sh[0]))); if (s.tick && !['fog', 'school', 'empty'].includes(sh[2])) s.tick(t); const o = sh[3](t, u, s); develop(s, cam, { ...o, t }); g2.drawImage(cv, 0, 0);
   for (const [a, b, x] of CAP) if (t > a && t < b) { const k = ss(a, a + .25, t) * ss(b, b - .2, t); g2.globalAlpha = k; g2.fillStyle = '#fff'; g2.font = '900 54px Montserrat'; g2.textAlign = 'center'; g2.shadowColor = 'rgba(0,0,0,.75)'; g2.shadowBlur = 22; x.split('\n').forEach((l, i) => g2.fillText(l, W / 2, 1420 + i * 68)); g2.globalAlpha = 1; g2.shadowBlur = 0; } return out; }
