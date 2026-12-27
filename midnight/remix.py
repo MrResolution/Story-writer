@@ -13,6 +13,8 @@ def remix(bedf,bg,orig,seg,voices,out,K=1,tempo=1,mute=None,end=None,extra=None)
         assert f-s>.3,(q,s,f); d0=max(0,s-pa[0],0)
         x=src[int(s/tempo*SR):int(f/tempo*SR)].copy(); n=int(.018*SR); x[:n]*=np.linspace(0,1,n)**2; x[-n:]*=np.linspace(1,0,n)**2
         T=max(t/K,last+.06); k=int(T*SR); x=x[:N-k]; vo[k:k+len(x)]+=x; last=T+len(x)/SR; lines.append((k,k+len(x))); print(f"{T:.1f}-{last:.1f} [{s:.2f}-{f:.2f}]",end="  ")
+    lv=[np.sqrt((vo[a:b]**2).mean()) for a,b in lines]; md=np.median(lv)
+    for (a,b),l in zip(lines,lv): vo[a:b]*=min(2.4,max(1,md*.8/l))  # lift whispered lines
     vo/=np.abs(vo).max(); F=np.fft.rfftfreq(4096,1/SR); sp=(F>250)&(F<4500); H=np.hanning(4096)
     def lev(x):
         n=len(x)//2048-1; return sum((np.abs(np.fft.rfft(x[i*2048:i*2048+4096]*H))[sp]**2).sum() for i in range(max(1,n)) if len(x[i*2048:i*2048+4096])==4096)/max(1,n)+1e-9
