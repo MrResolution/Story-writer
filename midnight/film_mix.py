@@ -53,3 +53,11 @@ b=M+X+VO+tease*.55; b=np.tanh(b*1.05)/1.05; b*=np.minimum(1,(D-t)/.15)[:,None]; 
 w=wave.open(P+'/film_mix.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((b*32767).astype('<i2').tobytes()); w.close()
 for n,a,c in (('city',.5,5),('gods rise',8.5,10.5),('voltar',11.3,14.5),('drop1',15.7,19.4),('slow',19.7,21.7),('impact',21.8,26),('gorr voice',28.3,31.6),('drop2',31.75,38),('sun build',42,45.3),('drop3',45.45,47.6),('beam',47.8,54.7),('gap',54.85,55.0),('Silence',55.0,55.9),('break',56.7,57.3),('fall',60.2,60.5),('solon line',61,65),('end',65.5,68.5)): print(n,'%.0f'%rm(b,a,c),end=' | ')
 print()
+# ---- one-minute cut, spliced on the beat ----
+import film_cut
+f=int(.008*SR); parts=[]; a=0
+for c,e in film_cut.CUTS+[(D,D)]: parts.append(b[int(a*SR):int(c*SR)+(f if c<D else 0)].copy()); a=e
+o=parts[0]
+for p in parts[1:]:
+    r=np.linspace(0,1,f)[:,None]; o[-f:]=o[-f:]*(1-r)+p[:f]*r; o=np.concatenate([o,p[f:]])
+w=wave.open(P+'/film_60.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((o*32767).astype('<i2').tobytes()); w.close(); print('one-minute mix',round(len(o)/SR,2))
