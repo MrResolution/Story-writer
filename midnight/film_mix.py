@@ -49,15 +49,25 @@ for i in range(4): put(X,hb,64.78+1.165*i,.9); put(X,hb,64.78+.28+1.165*i,.6)
 tease=bus(); put(tease,load(F+'funk_2_long_drop.mp3',21.2,4.5),65.4); tease=lp(tease,210)*(ramp(65.4,67.6)*(1-ramp(68.7,69.2)))[:,None]
 M*=duck[:,None]*np.minimum(1,t/.6)[:,None]*.62; X*=.62; VO*=.66
 if '-v' in sys.argv: print('voice over music dB: voltar %.1f  gorr %.1f'%(rm(VO,11.3,14.4)-rm(M,11.3,14.4),rm(VO,28.3,32)-rm(M,28.3,32)))
-b=M+X+VO+tease*.55; b=np.tanh(b*1.05)/1.05; b*=np.minimum(1,(D-t)/.15)[:,None]; b=b/np.abs(b).max()*.89
+b=M+X+VO+tease*.55; b=np.tanh(b*1.05)/1.05; b*=np.minimum(1,(D-t)/.15)[:,None]; GN=.89/np.abs(b).max(); b=b*GN
 w=wave.open(P+'/film_mix.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((b*32767).astype('<i2').tobytes()); w.close()
 for n,a,c in (('city',.5,5),('gods rise',8.5,10.5),('voltar',11.3,14.5),('drop1',15.7,19.4),('slow',19.7,21.7),('impact',21.8,26),('gorr voice',28.3,31.6),('drop2',31.75,38),('sun build',42,45.3),('drop3',45.45,47.6),('beam',47.8,54.7),('gap',54.85,55.0),('Silence',55.0,55.9),('break',56.7,57.3),('fall',60.2,60.5),('solon line',61,65),('end',65.5,68.5)): print(n,'%.0f'%rm(b,a,c),end=' | ')
 print()
-# ---- one-minute cut, spliced on the beat ----
+# ---- extra fight shots, on unused bars of the same songs ----
+def extra(f,ss,L,hits):
+    m=load(F+f,ss,L+.02)*.62; n=len(m); x=np.zeros((n,2))
+    for T,y,g in hits:
+        y=np.stack([y,y],1) if y.ndim==1 else y; i=int(T*SR); y=y[:n-i]; x[i:i+len(y)]+=y*g
+    return np.tanh((m+x*.62)*1.05)/1.05*GN
+def zap(): q=d(.22); return nz(.22,2)*np.exp(-q*26)+.5*np.sign(np.sin(2*np.pi*(900*np.exp(-q*14)+90)*q))*np.exp(-q*22)
+def thud(k): return boom(110+k*6,38,.3,14)+.5*crash(.3,26)[:len(d(.3))]
+E1=extra('funk_2_long_drop.mp3',28.79,2.33,[(.12+i*.058+.26,zap(),.17) for i in range(30)]+[(0,crash(.5,10),.25)]); E2=extra('funk_1_first_pick.mp3',28.19,2.154,[(j*.5386/4+.2,thud(j%4),.42) for j in range(14)])
+# ---- the edit, spliced on the beat ----
 import film_cut
-f=int(.008*SR); parts=[]; a=0
-for c,e in film_cut.CUTS+[(D,D)]: parts.append(b[int(a*SR):int(c*SR)+(f if c<D else 0)].copy()); a=e
+f=int(.008*SR); parts=[]
+for a,e in film_cut.SEGS:
+    z,o0=(E1,100) if 100<=a<110 else (E2,110) if a>=110 else (b,0); parts.append(z[int((a-o0)*SR):int((e-o0)*SR)+f].copy())
 o=parts[0]
 for p in parts[1:]:
     r=np.linspace(0,1,f)[:,None]; o[-f:]=o[-f:]*(1-r)+p[:f]*r; o=np.concatenate([o,p[f:]])
-w=wave.open(P+'/film_60.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((o*32767).astype('<i2').tobytes()); w.close(); print('one-minute mix',round(len(o)/SR,2))
+w=wave.open(P+'/film_edit.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(o,-1,1)*32767).astype('<i2').tobytes()); w.close(); print('edit',round(len(o)/SR,2),round(film_cut.LEN,2))
