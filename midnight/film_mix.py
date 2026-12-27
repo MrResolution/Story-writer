@@ -1,10 +1,11 @@
 # Part 1 sound: one song per god, the gods' voices, slow-motion muffling, hits, and silence.
 import numpy as np, subprocess, sys, wave
-SR=48000; P=sys.argv[1]; D=69.4; N=int(D*SR); rng=np.random.default_rng(2); t=np.arange(N)/SR
+SR=48000; P=sys.argv[1]; D=69.4; N=round(D*SR); rng=np.random.default_rng(2); t=np.arange(N)/SR
 def load(f,ss=0,d=None,af=None):
     r=subprocess.run(['ffmpeg','-loglevel','error','-ss',str(ss)]+(['-t',str(d)] if d else [])+['-i',f]+(['-af',af] if af else [])+['-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout; return np.frombuffer(r,'<f4').reshape(-1,2).astype(float).copy()
 def lp(x,fc,o=3):
-    X=np.fft.rfft(x,axis=0); f=np.fft.rfftfreq(len(x),1/SR); return np.fft.irfft(X*(1/np.sqrt(1+(f/fc)**(2*o)))[:,None],len(x),axis=0)
+    L=1<<int(np.ceil(np.log2(len(x)))); f=np.fft.rfftfreq(L,1/SR); h=1/np.sqrt(1+(f/fc)**(2*o)); return np.stack([np.fft.irfft(np.fft.rfft(x[:,c],L)*h,L)[:len(x)] for c in (0,1)],1)
+def smooth(x,n): c=np.cumsum(np.concatenate([np.zeros(n//2+1),x,np.zeros(n-n//2)])); return (c[n:]-c[:-n])[:len(x)]/n
 ramp=lambda a,b:np.clip((t-a)/(b-a),0,1); gate=lambda a,b,x=.02,y=.02:(ramp(a-x,a)*(1-ramp(b-y,b)))[:,None]
 def bus(): return np.zeros((N,2))
 def put(o,x,T,g=1):
@@ -19,7 +20,7 @@ gs=(ramp(39.0,39.3)*(1-ramp(41.7,41.93)))[:,None]; M=M*(1-.55*gs)+lp(M,700)*.6*g
 rm=lambda x,a,b:20*np.log10(np.sqrt((x[int(a*SR):int(b*SR)]**2).mean())+1e-7)
 G=P+'/gv/'; VO=bus(); duck=np.ones(N)
 def say(x,T,g,amt):
-    put(VO,x,T,g); e=np.convolve(np.abs(x).mean(1),np.ones(14400)/14400,'same'); e=np.clip(e/(.28*e.max()),0,1); i=int(T*SR); e=e[:N-i]; duck[i:i+len(e)]=np.minimum(duck[i:i+len(e)],1-amt*e)
+    put(VO,x,T,g); e=smooth(np.abs(x).mean(1),14400); e=np.clip(e/(.28*e.max()),0,1); i=int(T*SR); e=e[:N-i]; duck[i:i+len(e)]=np.minimum(duck[i:i+len(e)],1-amt*e)
 say(load(G+'voltar.wav'),10.72,1.25,.6); say(load(G+'gorr.wav'),27.75,1.35,.72)
 S=load(G+'solon.wav',5.35); S*=np.minimum(1,np.arange(len(S))/(.3*SR))[:,None]; say(S,54.02,1.25,0)
 L=load(G+'solon.wav',.35,5.1); L*=np.minimum(1,(len(L)-np.arange(len(L)))/(.35*SR))[:,None]; say(L,60.25,1.15,0)
