@@ -15,6 +15,7 @@ export function canvasTex(w, h, draw) {
 
 // ---- faces ----
 function drawFace(g, e, f) {
+  let talk = null; if (e.includes('~')) { const q = e.split('~'); e = q[0]; talk = +q[1]; }
   g.clearRect(0, 0, 512, 512); g.lineCap = g.lineJoin = 'round';
   const ink = '#1d1a22', brow = f.brow || '#2b1c14';
   const eye = (x, y, w, h) => {
@@ -45,6 +46,7 @@ function drawFace(g, e, f) {
   else if (e === 'cold') { eye(L, Y + 6, 38, 38); eye(R, Y + 6, 38, 38); line(brow, 22, 106, 152, 212, 176); line(brow, 22, 300, 176, 406, 152); line(ink, 14, 206, 352, 256, 348, 306, 352); }
   else if (e === 'creepy') { for (const x of [L, R]) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, Y, 40, 46, 0, 0, 7); g.fill(); g.fillStyle = ink; g.beginPath(); g.arc(x, Y, 9, 0, 7); g.fill(); }
     line(brow, 19, 112, 146, 160, 124, 205, 144); line(brow, 19, 307, 144, 352, 124, 400, 146); line(ink, 13, 138, 338, 256, 440, 374, 338); }
+  if (talk !== null) { g.clearRect(140, 292, 232, 180); if (talk < .12) line(ink, 14, 206, 356, 256, 360, 306, 356); else { mouthOpen(256, 360, 34 + 22 * talk, 10 + 40 * talk, talk > .5); if (talk > .3) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(256 - 24 - 12 * talk, 360 - 9 - 36 * talk, 48 + 24 * talk, 9 + 7 * talk, 5); g.fill(); } } }
   if (f.moustache) { g.fillStyle = f.moustache; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(256, 292); g.quadraticCurveTo(256 + s * 62, 276, 256 + s * 104, 334); g.quadraticCurveTo(256 + s * 52, 330, 256, 326); g.fill(); } }
 }
 
