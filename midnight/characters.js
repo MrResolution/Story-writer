@@ -84,7 +84,7 @@ export function pose(c, p) { for (const k in p) c.P[k].rotation.set(...p[k]); re
 // ---- strand hair for Max: 'fringe' | 'curly' | 'spiky' | 'part' ----
 export const MAX_HAIR = 'fringe';
 const HC = new THREE.Vector3(0, .36, -.01);
-function tuft(a, b, c, w, th) { // tapered, slightly flattened lock along a quadratic curve
+export function tuft(a, b, c, w, th) { // tapered, slightly flattened lock along a quadratic curve
   const cv = new THREE.QuadraticBezierCurve3(a, b, c), n = 12, k = 10, pos = [], idx = [];
   for (let i = 0; i <= n; i++) { const t = i / n, p = cv.getPoint(t), T = cv.getTangent(t), N = p.clone().sub(HC); N.addScaledVector(T, -N.dot(T)).normalize(); const B = T.clone().cross(N), q = Math.pow(Math.sin(Math.PI * (.16 + .84 * t)), .75) * (1 - .25 * t); for (let j = 0; j < k; j++) { const f = j / k * Math.PI * 2, v = p.clone().addScaledVector(B, Math.cos(f) * w * q).addScaledVector(N, Math.sin(f) * th * q); pos.push(v.x, v.y, v.z); } }
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const x = i * k + j, y = i * k + (j + 1) % k; idx.push(x, y, x + k, y, y + k, x + k); }
