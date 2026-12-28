@@ -59,11 +59,21 @@ json.dump(mouth,open('mouth2.json','w')); dk=smooth(dk,int(.06*SR)); B=BD*dk[:,N
 y=B*.8+V; y=np.where(np.abs(y)>.75,np.sign(y)*(.75+.2*np.tanh((np.abs(y)-.75)/.2)),y); y*=np.minimum(1,(D-np.arange(N)/SR)/.2)[:,None]
 w=wave.open(P+'/film2.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y,-.97,.97)*32767).astype('<i2').tobytes()); w.close(); print('\nlength',round(len(y)/SR,2))
 
-import film2_cut
-f=int(.012*SR); parts=[]; a=0
-for c,e in film2_cut.CUTS+[(D,D)]:
-    if c>a: parts.append(y[int(a*SR):int(c*SR)+(f if c<D else 0)].copy())
-    a=e
-o=parts[0]
-for p in parts[1:]: r=np.linspace(0,1,f)[:,None]; o[-f:]=o[-f:]*(1-r)+p[:f]*r; o=np.concatenate([o,p[f:]])
-w=wave.open(P+'/film2_short.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(o,-.97,.97)*32767).astype('<i2').tobytes()); w.close(); print('short',round(len(o)/SR,2))
+import film2_cut,film2_music
+f=int(.012*SR)
+def cutup(z):
+    parts=[]; a=0
+    for c,e in film2_cut.CUTS+[(D,D)]:
+        if c>a: parts.append(z[int(a*SR):int(c*SR)+(f if c<D else 0)].copy())
+        a=e
+    o=parts[0]
+    for p in parts[1:]: r=np.linspace(0,1,f)[:,None]; o[-f:]=o[-f:]*(1-r)+p[:f]*r; o=np.concatenate([o,p[f:]])
+    return o
+out=lambda T:T-sum(min(b,T)-a for a,b in film2_cut.CUTS if a<T)
+o=cutup(y); vs=cutup(V)[:len(o)]; tt=np.arange(len(o))/SR; o=o-(.24*np.clip((tt-out(44.9))/.1,0,1)*np.clip((out(64.9)-tt)/.4,0,1))[:,None]*(o-vs); mu=film2_music.make(len(o)/SR+.01,out,SR,filt,nm)[:len(o)]
+e=smooth(np.abs(vs).max(1),int(.3*SR)); e=np.clip(e/.05,0,1); g=1-.72*e; G=float(sys.argv[2]) if len(sys.argv)>2 else .9; mus=mu*g[:,None]*G
+def db(z,a,b): z=z[int(a*SR):int(b*SR)].mean(1); return 20*np.log10(np.sqrt((z**2).mean())+1e-7)
+for n,a,b in (('rise',out(28.5),out(29.4)),('talk',out(36),out(39)),('fight A',out(45.2),out(47)),('piano',out(53),out(54.8)),('echo',out(56.9),out(59)),('dragon',out(61),out(63.8)),('after scream',out(65.6),out(68))): print('%-13s %5.1f-%5.1f music %5.1f  sounds %5.1f  voice %5.1f'%(n,a,b,db(mus,a,b),db(o-vs[:len(o)],a,b),db(vs,a,b)))
+q=[(T,e2) for T,e2 in rep if out(28)<out(T)<out(65)]; print('voice over music:',[round(F(vs,out(T),out(E))-F(mus,out(T),out(E))) for T,E in q])
+z=o+mus; z=np.where(np.abs(z)>.75,np.sign(z)*(.75+.2*np.tanh((np.abs(z)-.75)/.2)),z)
+w=wave.open(P+'/film2_short.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(z,-.97,.97)*32767).astype('<i2').tobytes()); w.close(); print('short',round(len(z)/SR,2))
