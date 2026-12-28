@@ -61,7 +61,7 @@ w=wave.open(P+'/film2.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setfra
 
 import film2_cut,film2_music
 f=int(.012*SR)
-FK='funk' in sys.argv
+FK='funk' in sys.argv; OWN='own' in sys.argv
 def funk(n):
     # the song's own build-up runs under the talking, and its drop lands on the strike against Voltar
     r=subprocess.run(['ffmpeg','-loglevel','error','-i',P+'/funk/funk_2_long_drop.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout; S=np.frombuffer(r,'<f4').reshape(-1,2).astype(float); BT=.5826; DR=15.66; t=np.arange(n)/SR; drop=out(45.13); echo=out(56.85); M=np.zeros((n,2)); r2=lambda a,b:np.clip((t-a)/(b-a),0,1)
@@ -86,10 +86,11 @@ def cutup(z):
     for p in parts[1:]: r=np.linspace(0,1,f)[:,None]; o[-f:]=o[-f:]*(1-r)+p[:f]*r; o=np.concatenate([o,p[f:]])
     return o
 out=lambda T:T-sum(min(b,T)-a for a,b in film2_cut.CUTS if a<T)
-o=cutup(y); vs=cutup(V)[:len(o)]; tt=np.arange(len(o))/SR; o=o-(.24*np.clip((tt-out(44.9))/.1,0,1)*np.clip((out(64.9)-tt)/.4,0,1))[:,None]*(o-vs); mu=funk(len(o)) if FK else film2_music.make(len(o)/SR+.01,out,SR,filt,nm)[:len(o)]
+o=cutup(y); vs=cutup(V)[:len(o)]; tt=np.arange(len(o))/SR; o=o-(.24*np.clip((tt-out(44.9))/.1,0,1)*np.clip((out(64.9)-tt)/.4,0,1))[:,None]*(o-vs); mu=__import__('film2_funk').make(len(o),out,SR,filt,nm) if OWN else funk(len(o)) if FK else film2_music.make(len(o)/SR+.01,out,SR,filt,nm)[:len(o)]
 e=smooth(np.abs(vs).max(1),int(.3*SR)); e=np.clip(e/.05,0,1); g=1-.72*e; G=float(sys.argv[2]) if len(sys.argv)>2 else .9; mus=mu*g[:,None]*G
 def db(z,a,b): z=z[int(a*SR):int(b*SR)].mean(1); return 20*np.log10(np.sqrt((z**2).mean())+1e-7)
 for n,a,b in (('rise',out(28.5),out(29.4)),('talk',out(36),out(39)),('fight A',out(45.2),out(47)),('piano',out(53),out(54.8)),('echo',out(56.9),out(59)),('dragon',out(61),out(63.8)),('after scream',out(65.6),out(68))): print('%-13s %5.1f-%5.1f music %5.1f  sounds %5.1f  voice %5.1f'%(n,a,b,db(mus,a,b),db(o-vs[:len(o)],a,b),db(vs,a,b)))
 q=[(T,e2) for T,e2 in rep if out(28)<out(T)<out(65)]; print('voice over music:',[round(F(vs,out(T),out(E))-F(mus,out(T),out(E))) for T,E in q])
 z=o+mus; z=np.where(np.abs(z)>.75,np.sign(z)*(.75+.2*np.tanh((np.abs(z)-.75)/.2)),z)
-w=wave.open(P+('/film2_funk.wav' if FK else '/film2_short.wav'),'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(z,-.97,.97)*32767).astype('<i2').tobytes()); w.close(); print('short',round(len(z)/SR,2))
+np.save(P+'/mus.npy',mu.astype('f4')) if OWN or FK else 0
+w=wave.open(P+('/film2_own.wav' if OWN else '/film2_funk.wav' if FK else '/film2_short.wav'),'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(z,-.97,.97)*32767).astype('<i2').tobytes()); w.close(); print('short',round(len(z)/SR,2))
