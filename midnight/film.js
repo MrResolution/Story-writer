@@ -12,7 +12,7 @@ await document.fonts.load('900 40px Montserrat');
 // ============ renderer + film post ============
 const cv = document.createElement('canvas');
 const r = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true }); r.setSize(RW, RH, false);
-r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = true;
+r.localClippingEnabled = true; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = true;
 const HF = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
 const main = new THREE.WebGLRenderTarget(RW, RH, { ...HF, samples: 4 }); main.depthTexture = new THREE.DepthTexture(RW, RH, THREE.UnsignedIntType);
 const half = new THREE.WebGLRenderTarget(RW / 2, RH / 2, HF), dof = half.clone(), mips = [0, 1, 2, 3, 4].map(i => new THREE.WebGLRenderTarget(RW >> i + 2, RH >> i + 2, HF)), ups = mips.map(m => m.clone());
