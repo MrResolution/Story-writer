@@ -44,7 +44,7 @@ def vo(f,a,b,kind,tempo=1,lv=.17):
     x=filt(x,80,14000); x/=np.abs(x).max()
     if kind in 'DSVG': l=load(f,a,b,rs(p/2,tempo)); n=min(len(x),len(l)); x=x[:n]+.38*nm(filt(l[:n],28,380)); x+=(.3 if kind=='V' else .12)*np.tanh(x*5)
     x=np.tanh(x*1.5); x*=lv/loud(x); rt,w={'n':(.9,.1),'k':(.6,.09),'h':(.6,.08),'D':(2.0,.24),'S':(3.0,.36),'V':(2.2,.3),'G':(2.0,.32)}[kind]; y=np.concatenate([x,np.zeros(int(rt*SR))]); y=np.stack([y,y],1); return y+verb(y,rt,120,5000)*w,x
-L=[(.35,'p2_max',.08,3.8,'n',0),(5.4,'p2_dad',.3,1.8,'h','d'),(8.6,'p2_max',3.93,4.88,'k','m'),(9.8,'p2_dad',2.33,5.76,'h','d'),(13.95,'p2_max',5.2,7.0,'k','m'),(15.75,'p2_gods',.18,6.2,'S','s'),(21.72,'p2_gods',6.36,8.28,'V','v'),(24.0,'p2_dad',5.88,7.05,'h','d'),(27.5,'p2_max',7.08,8.85,'k','m'),(29.45,'p2_dad',7.22,10.6,'D','d'),(33.35,'p2_gods',8.45,10.9,'S','s'),(35.95,'p2_dad2',.12,3.3,'D','d'),(39.2,'p2_gods2',.05,2.86,'V','v'),(42.72,'p2_dad2',3.48,6.2,'D','d',1.12),(46.75,'p2_gods',11.06,14.7,'G',0),(50.35,'p2_dad2',6.36,8.14,'D','d'),(55.35,'p2_dad',10.74,11.95,'D','d'),(65.35,'p2_max2',.1,2.08,'k','m'),(67.05,'p2_dad2',8.34,9.92,'D','x'),(68.6,'p2_gods',14.92,18.24,'S','s'),(72.15,'p2_dad',12.26,14.74,'D','d'),(74.8,'p2_gods2',3.48,4.64,'S','x'),(76.12,'gods_original',14.86,15.92,'S','x'),(77.35,'p2_dad',15.03,16.64,'h','d'),(80.2,'p2_max',10.1,13.5,'n','x'),(86.0,'p2_max',13.68,14.24,'n','x')]
+L=[(.3,'max_lines',16.58,17.68,'n',0),(1.45,'p2_max',.08,3.8,'n',0),(5.4,'p2_dad',.3,1.8,'h','d'),(8.6,'p2_max',3.93,4.88,'k','m'),(9.8,'p2_dad',2.33,5.76,'h','d'),(13.95,'p2_max',5.2,7.0,'k','m'),(15.75,'p2_gods',.18,6.2,'S','s'),(21.72,'p2_gods',6.36,8.28,'V','v'),(24.0,'p2_dad',5.88,7.05,'h','d'),(27.5,'p2_max',7.08,8.85,'k','m'),(29.45,'p2_dad',7.22,10.6,'D','d'),(33.35,'p2_gods',8.45,10.9,'S','s'),(35.95,'p2_dad2',.12,3.3,'D','d'),(39.2,'p2_gods2',.05,2.86,'V','v'),(42.72,'p2_dad2',3.48,6.2,'D','d',1.12),(50.35,'p2_dad2',6.36,8.14,'D','d'),(55.35,'p2_dad',10.74,11.95,'D','d'),(65.35,'p2_max2',.1,2.08,'k','m'),(67.05,'p2_dad2',8.34,9.92,'D','x'),(68.6,'p2_gods',14.92,18.24,'S','s'),(72.15,'p2_dad',12.26,14.74,'D','d'),(74.8,'p2_gods2',3.48,4.64,'S','x'),(76.12,'gods_original',14.86,15.92,'S','x'),(77.35,'p2_dad',15.03,16.64,'h','d'),(80.2,'p2_max',10.1,13.5,'n','x'),(86.0,'p2_max',13.68,14.24,'n','x')]
 F=lambda z,a,c:20*np.log10(np.sqrt((filt(z[int(a*SR):int(c*SR)].mean(1),200,5000)**2).mean())+1e-7)
 V=np.zeros((N,2)); dk=np.ones(N); mouth={k:[0]*int(D*24+2) for k in 'mdvs'}; rep=[]
 for l in L:
@@ -58,3 +58,12 @@ for l in L:
 json.dump(mouth,open('mouth2.json','w')); dk=smooth(dk,int(.06*SR)); B=BD*dk[:,None]; [print('%5.2f-%5.2f voice over sounds %+.0f dB'%(T,e,F(V,T,e)-F(B,T,e)),end=' | ') for T,e in rep]
 y=B*.8+V; y=np.where(np.abs(y)>.75,np.sign(y)*(.75+.2*np.tanh((np.abs(y)-.75)/.2)),y); y*=np.minimum(1,(D-np.arange(N)/SR)/.2)[:,None]
 w=wave.open(P+'/film2.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y,-.97,.97)*32767).astype('<i2').tobytes()); w.close(); print('\nlength',round(len(y)/SR,2))
+
+import film2_cut
+f=int(.012*SR); parts=[]; a=0
+for c,e in film2_cut.CUTS+[(D,D)]:
+    if c>a: parts.append(y[int(a*SR):int(c*SR)+(f if c<D else 0)].copy())
+    a=e
+o=parts[0]
+for p in parts[1:]: r=np.linspace(0,1,f)[:,None]; o[-f:]=o[-f:]*(1-r)+p[:f]*r; o=np.concatenate([o,p[f:]])
+w=wave.open(P+'/film2_short.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(o,-.97,.97)*32767).astype('<i2').tobytes()); w.close(); print('short',round(len(o)/SR,2))
