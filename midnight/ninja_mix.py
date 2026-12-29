@@ -45,5 +45,7 @@ def verb(x,t=2.2,lo=90,hi=4200):
     for c in (0,1): ir=filt(rng.standard_normal(n)*np.exp(-6.9*np.arange(n)/SR/t),lo,hi); ir/=np.sqrt((ir**2).sum()); L=1<<int(np.ceil(np.log2(len(x)+n))); o.append(np.fft.irfft(np.fft.rfft(x[:,c],L)*np.fft.rfft(ir,L),L)[:len(x)])
     return np.stack(o,1)
 y=M+verb(W)*.7; q=np.ones(N); q[int(10.86*SR):int(10.925*SR)]=.15; y*=q[:,None]; y=np.tanh(y*.95); t=np.arange(N)/SR; y*=(np.clip(t/.25,0,1)*np.clip((D-t)/.35,0,1))[:,None]
+import ninja_voice
+x,_,_=ninja_voice.line('N1'); i=int(15.38*SR); x=x[:N-i]; g=np.ones(N); g[i-2000:i+len(x)-int(.7*SR)]=.5; g=np.convolve(g,np.ones(2400)/2400,'same'); y*=g[:,None]; y[i:i+len(x)]+=(x*1.25)[:,None]
 w=wave.open(P+'/ninja.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y,-.97,.97)*32767).astype('<i2').tobytes()); w.close()
 m=y.mean(1); print('level each second',[int(round(20*np.log10(np.sqrt((m[i*SR:(i+1)*SR]**2).mean())+1e-6))) for i in range(18)])
