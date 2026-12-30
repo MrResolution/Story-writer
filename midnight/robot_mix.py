@@ -105,6 +105,7 @@ dry=M+verb(W)*.6; mus=MU+verb(MU,2.8)*.42; mus/=1.0; mus*=hush[:,None]; keep=np.
 VO=np.zeros((N,2)); duck=np.ones(N)
 if os.path.exists('robot_voice.json') and '--novoice' not in sys.argv:
     import robot_voice; VO,duck=robot_voice.lay(PL,N,SR)
-y=np.tanh((mus*1.25*(duck**1.0)[:,None]+dry*(duck**.7)[:,None])*.9)+VO; y=np.tanh(y*1.02); y*=(np.clip(tt/.04,0,1)*np.clip((END-tt)/.3,0,1))[:,None]
+y=np.tanh((mus*1.25*(duck**1.0)[:,None]+dry*(duck**.7)[:,None])*.74)+VO; y=np.tanh(y*1.02); y*=(np.clip(tt/.04,0,1)*np.clip((END-tt)/.3,0,1))[:,None]
+BG=np.tanh((mus*1.25*duck[:,None]+dry*(duck**.7)[:,None])*.74); LV=lambda z,a,b:20*np.log10(np.sqrt((z[int(a*SR):int(b*SR)]**2).mean())+1e-6); print('voice over background dB:',' '.join('%s%+d'%(k,LV(VO,*v)-LV(BG,*v)) for k,v in LN.items()))
 w=wave.open(P+'/robot.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y,-.97,.97)*32767).astype('<i2').tobytes()); w.close()
 db=lambda z,a,b:20*np.log10(np.sqrt((z[int(a*SR):int(b*SR)]**2).mean())+1e-6); print(' '.join('%s m%+d f%+d'%(k,db(mus,*v),db(dry,*v)) for k,v in SH.items()))
